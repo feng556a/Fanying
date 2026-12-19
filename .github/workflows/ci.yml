@@ -60,4 +60,6 @@ jobs:
         run: npm run test:bridge
       - name: Build Windows installer and exercise its extracted runtime
         if: runner.os == 'Windows'
+        # The build invokes powershell.exe. Inherit the Windows PowerShell module path.
+        shell: powershell
         run: python tools/package_windows.py

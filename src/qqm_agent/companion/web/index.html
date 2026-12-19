@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dusk" data-mini="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>帆影 · 音乐陪听室</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="ambient-glow" aria-hidden="true"></div>
+
+<!-- Mini Bar Mode (460x100 CSS px target, responsive) -->
+<section id="miniShell" class="mini-shell" aria-label="帆影迷你播控栏">
+  <div class="mini-horizon" aria-hidden="true">
+    <svg viewBox="0 0 220 96" preserveAspectRatio="xMidYMid slice">
+      <circle class="mh-sun" cx="132" cy="34" r="14"/>
+      <path class="mh-far" d="M0 54Q34 40 74 52T152 50T220 46V96H0Z"/>
+      <path class="mh-mid" d="M0 66Q44 54 102 64T220 58V96H0Z"/>
+      <path class="mh-sail-a" d="M104 60V24L84 60Z"/>
+      <path class="mh-sail-b" d="M107 60V34L122 60Z"/>
+      <path class="mh-hull" d="M79 62H127L119 67H86Z"/>
+      <path class="mh-wave" d="M0 76Q52 68 114 75T220 71V96H0Z"/>
+      <path class="mh-glint" d="M84 74H118M124 83H148M92 86H112" stroke-linecap="round" stroke-width="1.6"/>
+    </svg>
+  </div>
+  <div class="mini-main">
+    <button type="button" id="miniExpandInfo" class="mini-track-btn" title="展开主窗口">
+      <span class="mini-disc-wrap" aria-hidden="true">
+        <svg class="mini-ring-svg" viewBox="0 0 46 46">
+          <circle class="mini-ring-bg" cx="23" cy="23" r="21" pathLength="100"/>
+          <circle id="miniRing" class="mini-ring-fg" cx="23" cy="23" r="21" pathLength="100"/>
+        </svg>
+        <span id="miniVinyl" class="mini-vinyl"></span>
+      </span>
+      <span class="mini-meta">
+        <span class="mini-title-row">
+          <strong id="miniSongTitle" class="mini-song-title">等待音乐</strong>
+          <span id="miniEngineTag" class="mini-engine-tag">QQ 音乐</span>
+        </span>
+        <span class="mini-sub-row">
+          <span id="miniSongSub" class="mini-song-sub">准备就绪</span>
+          <span id="miniTime" class="mini-time mono-readout"></span>
+        </span>
+      </span>
+    </button>
+
+    <div class="mini-controls" role="group" aria-label="迷你播放控制">
+      <button type="button" id="miniQuickBtn" class="mini-quick-btn" hidden></button>
+      <button type="button" id="miniHeart" class="mini-icon-btn" aria-label="喜欢当前歌曲" aria-pressed="false" title="喜欢这首歌">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20.6 5.8c-2.2-2.4-6-2.2-8.6.8-2.6-3-6.4-3.2-8.6-.8-3.7 4.2-.4 9.3 8.6 14.4 9-5.1 12.3-10.2 8.6-14.4Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" id="miniPrev" class="mini-icon-btn" aria-label="上一首" title="上一首">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M5.5 5v14h2V5h-2Zm3.5 7 9.5 6.3V5.7L9 12Z"/></svg>
+      </button>
+      <button type="button" id="miniPlayPause" class="mini-play-btn" aria-label="播放或暂停" title="播放 / 暂停">
+        <svg id="miniPlayIcon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 5.2v13.6L18.5 12 7 5.2Z"/></svg>
+        <svg id="miniPauseIcon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" hidden><rect x="6" y="4.5" width="4.5" height="15" rx="1.5" fill="currentColor"/><rect x="13.5" y="4.5" width="4.5" height="15" rx="1.5" fill="currentColor"/></svg>
+      </button>
+      <button type="button" id="miniNext" class="mini-icon-btn" aria-label="下一首" title="下一首">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M16.5 5v14h2V5h-2ZM5.5 5.7v12.6L15 12 5.5 5.7Z"/></svg>
+      </button>
+      <span class="mini-divider" aria-hidden="true"></span>
+      <button type="button" id="miniRestoreBtn" class="mini-icon-btn" aria-label="展开主窗口" title="展开主窗口">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" id="miniTrayBtn" class="mini-icon-btn" aria-label="最小化到托盘" title="收至托盘">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 18h14M12 5v9m0 0-3.5-3.5M12 14l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mini-progress-track" aria-hidden="true">
+    <span id="miniProgressFill" class="mini-progress-fill"></span>
+  </div>
+</section>
+
+<!-- Main Window Header -->
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="36" height="36">
+          <rect x="2" y="2" width="36" height="36" rx="11" class="mark-bg"/>
+          <circle cx="20" cy="20" r="11.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2.5" opacity=".55"/>
+          <path d="M12 22v-4m4 7V15m4 12V13m4 12v-9m4 6v-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name" data-companion>音乐搭子</span>
+        <span id="brandSub" class="brand-sub">陪听室</span>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="主视图切换">
+      <button type="button" data-tab="room" class="nav-tab active">交换耳机</button>
+      <button type="button" data-tab="explore" id="exploreTab" class="nav-tab" hidden>搜索曲库</button>
+      <button type="button" data-tab="review" class="nav-tab">听歌画像</button>
+      <button type="button" data-tab="memory" class="nav-tab">音乐记忆 <span id="memoryBadge" class="nav-badge" hidden>0</span></button>
+    </nav>
+
+    <div class="top-actions">
+      <div id="engineWrap" class="engine-wrap" hidden>
+        <button type="button" id="engineBtn" class="engine-pill" aria-haspopup="true" aria-expanded="false" title="切换音乐引擎">
+          <i id="engineDot" class="signal-dot" aria-hidden="true"></i>
+          <span id="engineLabel">QQ 音乐</span>
+          <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div id="engineMenu" class="engine-menu" role="menu" hidden>
+          <div class="engine-menu-head">切换音乐引擎</div>
+          <button type="button" role="menuitemradio" data-switch-engine="qqmusic" class="engine-opt">
+            <span class="engine-opt-main"><strong>QQ 音乐</strong><small>曲库搜索、歌单与桌面播放</small></span>
+            <span class="engine-opt-check" aria-hidden="true">✓</span>
+          </button>
+          <button type="button" role="menuitemradio" data-switch-engine="local" class="engine-opt">
+            <span class="engine-opt-main"><strong>本地音乐</strong><small>直接播放本地 MP3 / WAV 目录</small></span>
+            <span class="engine-opt-check" aria-hidden="true">✓</span>
+          </button>
+          <button type="button" role="menuitemradio" data-switch-engine="demo" class="engine-opt">
+            <span class="engine-opt-main"><strong>离线演示</strong><small>独立临时库，无声体验全部交互</small></span>
+            <span class="engine-opt-check" aria-hidden="true">✓</span>
+          </button>
+          <div id="engineMenuExtra" class="engine-menu-extra" hidden></div>
+        </div>
+      </div>
+
+      <button type="button" id="miniLive" class="live-pill" title="查看当前播放与陪听状态">
+        <i id="miniDot" class="signal-dot" aria-hidden="true"></i>
+        <span id="miniTrack" class="mini-track">等待播放器</span>
+      </button>
+
+      <div id="desktopWinActions" class="desktop-win-actions" hidden>
+        <button type="button" id="toMiniBtn" class="icon-btn" aria-label="切换到迷你条" title="迷你条模式">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3.5" y="13.5" width="17" height="6" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 5h6m-3 0v5m0 0-2.5-2.5M12 10l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" id="toTrayBtn" class="icon-btn" aria-label="最小化到托盘" title="收至系统托盘">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 18h14M12 5v9m0 0-3.5-3.5M12 14l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <button type="button" id="themeToggle" class="icon-btn" aria-label="切换听音室明暗灯光" title="切换昼夜声学主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4m0 14.2v2.4M4.2 4.2l1.7 1.7m12.2 12.2 1.7 1.7M2.5 12h2.4m14.2 0h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20.2 14.7A8.2 8.2 0 0 1 9.3 3.8a8.3 8.3 0 1 0 10.9 10.9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+
+      <button type="button" class="ghost-btn" id="manage">
+        <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 5h9m4 0h1M3 10h3m4 0h7M3 15h11m4 0h-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="14" cy="5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="10" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="15" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span id="manageLabel">导入与设置</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap main-content">
+  <aside id="demoBanner" class="demo-banner" hidden>
+    <strong>离线演示</strong>
+    <span>示例曲库，无声播放。退出服务后重置。</span>
+    <button type="button" id="demoHelp" class="text-action">怎么玩？</button>
+    <div id="demoSwitchActions" class="demo-switch-actions" hidden>
+      <button type="button" id="demoToQqBtn" class="btn-ghost-sm">切回 QQ 音乐</button>
+      <button type="button" id="demoToLocalBtn" class="btn-ghost-sm">切到本地音乐</button>
+    </div>
+  </aside>
+
+  <aside id="engineNotice" class="engine-notice" hidden>
+    <div class="engine-notice-copy">
+      <strong id="engineNoticeTitle"></strong>
+      <span id="engineNoticeText"></span>
+    </div>
+    <div id="engineNoticeActions" class="engine-notice-actions"></div>
+  </aside>
+
+  <!-- View 1: Listening Room -->
+  <section id="room" class="view-panel">
+    <div class="console-stage">
+      <article id="xiyaDeck" class="deck-xiya" data-tone="0" data-ready="true">
+        <div class="deck-head">
+          <span class="channel-tag">
+            <i class="ear-badge">R</i>
+            <span>右耳 · <span data-companion>音乐搭子</span>选曲</span>
+          </span>
+          <div class="deck-stepper" role="group" aria-label="切换选曲">
+            <button type="button" id="prevPick" class="step-btn" aria-label="上一首选曲" title="上一首选曲 (←)">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span id="counter" class="mono-readout">01 / 08</span>
+            <button type="button" id="change" class="step-btn" aria-label="下一首选曲" title="下一首选曲 (→)">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="turntable-body">
+          <div class="platter-assembly" aria-hidden="true">
+            <div class="platter-base">
+              <div id="vinylDisc" class="vinyl-disc">
+                <div class="vinyl-grooves"></div>
+                <div class="vinyl-sheen"></div>
+                <div class="vinyl-label">
+                  <span class="label-ring"></span>
+                  <i class="label-brand">STEREO</i>
+                  <b id="discLang" class="label-sub">SIDE A</b>
+                  <span class="spindle-hole"></span>
+                </div>
+              </div>
+              <svg class="stroboscope" viewBox="0 0 220 220">
+                <circle cx="110" cy="110" r="106" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1.5 6.5" opacity=".32"/>
+              </svg>
+            </div>
+            <svg id="tonearm" class="tonearm-svg" viewBox="0 0 120 200">
+              <circle cx="92" cy="34" r="18" class="arm-pivot-outer"/>
+              <circle cx="92" cy="34" r="9" class="arm-pivot-inner"/>
+              <path d="M92 20v-8" class="arm-weight" stroke-width="7" stroke-linecap="round"/>
+              <path d="M92 34 C91 78, 76 118, 48 154" fill="none" class="arm-tube" stroke-width="3.6" stroke-linecap="round"/>
+              <g transform="translate(48 154) rotate(36)">
+                <rect x="-5" y="-2" width="10" height="17" rx="2" class="arm-headshell"/>
+                <path d="M5 10 l4 3" class="arm-lift" stroke-width="1.6" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="track-editorial">
+            <div id="pickBadges" class="track-badges"></div>
+            <h1 id="title" class="pick-title">等一首歌</h1>
+            <div id="artist" class="pick-artist"></div>
+
+            <blockquote class="liner-note">
+              <p id="line" class="note-quote"></p>
+              <footer id="basis" class="note-basis"></footer>
+            </blockquote>
+
+            <div class="deck-controls">
+              <button type="button" class="btn-amber" id="play">
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.2 2.8 13 8l-8.8 5.2V2.8Z" fill="currentColor"/></svg>
+                <span>用 QQ 音乐播放</span>
+              </button>
+              <button type="button" class="btn-surface" id="shuffleNext">
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M12.5 5.5A5.2 5.2 0 1 0 13 9.8M12.8 2.8v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>换一首</span>
+              </button>
+              <button type="button" class="btn-heart" id="like" aria-label="喜欢这首歌" title="喜欢这首歌">
+                <span id="likeIcon" class="heart-glyph" aria-hidden="true">♡</span>
+                <span id="likeText">喜欢</span>
+              </button>
+            </div>
+
+            <div id="playConfirm" class="inline-confirm" hidden>
+              <div class="confirm-copy">
+                <strong>切到 QQ 音乐播放《<span id="confirmTitle"></span>》？</strong>
+                <small>将切换已运行的 QQ 音乐当前曲目。未启动时不会自动打开客户端。</small>
+              </div>
+              <div class="confirm-actions">
+                <button type="button" id="confirmPlayGo" class="btn-amber-sm">确认播放</button>
+                <button type="button" id="confirmPlayCancel" class="btn-ghost-sm">取消</button>
+              </div>
+            </div>
+
+            <div class="deck-subactions">
+              <button type="button" class="text-action" id="pass">暂时少推这首</button>
+              <a class="text-action" id="link" rel="noreferrer" target="_blank">官方歌曲页 ↗</a>
+              <span class="kb-hint" aria-hidden="true">方向键 ← → 可翻选唱片</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="split-bridge" aria-hidden="true">
+        <div class="cable-line"></div>
+        <div class="jack-node" title="耳机分线连接中">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3v7m0 0-5 7m5-7 5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.2" fill="currentColor"/></svg>
+        </div>
+        <div class="cable-line"></div>
+      </div>
+
+      <aside id="youDeck" class="deck-you">
+        <div class="deck-head">
+          <span class="channel-tag channel-you">
+            <i class="ear-badge ear-l">L</i>
+            <span id="youChannelLabel">左耳 · 你的播放器</span>
+          </span>
+          <span id="status" class="status-chip">QQ 音乐 · 读取中</span>
+        </div>
+
+        <div class="monitor-screen">
+          <div class="monitor-top">
+            <svg id="eqBars" class="eq-bars" viewBox="0 0 116 24" width="116" height="24" aria-hidden="true">
+              <rect class="eq-b b1" x="2" y="4" width="4" height="16" rx="2"/>
+              <rect class="eq-b b2" x="10" y="7" width="4" height="13" rx="2"/>
+              <rect class="eq-b b3" x="18" y="2" width="4" height="18" rx="2"/>
+              <rect class="eq-b b4" x="26" y="8" width="4" height="12" rx="2"/>
+              <rect class="eq-b b5" x="34" y="5" width="4" height="15" rx="2"/>
+              <rect class="eq-b b6" x="42" y="3" width="4" height="17" rx="2"/>
+              <rect class="eq-b b7" x="50" y="9" width="4" height="11" rx="2"/>
+              <rect class="eq-b b8" x="58" y="4" width="4" height="16" rx="2"/>
+              <rect class="eq-b b9" x="66" y="6" width="4" height="14" rx="2"/>
+              <rect class="eq-b b10" x="74" y="2" width="4" height="18" rx="2"/>
+              <rect class="eq-b b11" x="82" y="8" width="4" height="12" rx="2"/>
+              <rect class="eq-b b12" x="90" y="5" width="4" height="15" rx="2"/>
+              <rect class="eq-b b13" x="98" y="7" width="4" height="13" rx="2"/>
+              <rect class="eq-b b14" x="106" y="9" width="4" height="11" rx="2"/>
+            </svg>
+            <span id="sampleBadge" class="sample-badge">只读未记录</span>
+          </div>
+
+          <h3 id="playing" class="monitor-title">正在读取播放器…</h3>
+          <div id="playingArtist" class="monitor-artist">打开 QQ 音乐桌面端播放歌曲即可同步</div>
+
+          <div class="progress-wrap">
+            <progress id="bar" class="sr-only" value="0" max="1"></progress>
+            <svg class="rail-svg" viewBox="0 0 300 6" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="rail-bg" x="0" y="0" width="300" height="6" rx="3"/>
+              <rect id="barSvgFill" class="rail-fg" x="0" y="0" width="0" height="6" rx="3"/>
+            </svg>
+            <div class="time-row">
+              <span id="timeNow" class="mono-readout">0:00</span>
+              <span id="timeTotal" class="mono-readout">0:00</span>
+            </div>
+          </div>
+
+          <div id="deckTransport" class="monitor-transport" hidden>
+            <button type="button" id="deckPrev" class="transport-btn" aria-label="上一首" title="上一首">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M5.5 5v14h2V5h-2Zm3.5 7 9.5 6.3V5.7L9 12Z"/></svg>
+            </button>
+            <button type="button" id="deckPlayPause" class="transport-btn transport-main" aria-label="播放或暂停" title="播放 / 暂停">
+              <svg id="deckPlayIcon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M7 5.2v13.6L18.5 12 7 5.2Z"/></svg>
+              <svg id="deckPauseIcon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" hidden><rect x="6" y="4.5" width="4.5" height="15" rx="1.5" fill="currentColor"/><rect x="13.5" y="4.5" width="4.5" height="15" rx="1.5" fill="currentColor"/></svg>
+            </button>
+            <button type="button" id="deckNext" class="transport-btn" aria-label="下一首" title="下一首">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M16.5 5v14h2V5h-2ZM5.5 5.7v12.6L15 12 5.5 5.7Z"/></svg>
+            </button>
+            <button type="button" id="deckQuickBtn" class="transport-action" hidden></button>
+          </div>
+        </div>
+
+        <button type="button" id="offer" class="btn-tidal" disabled>
+          <span class="offer-main">
+            <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path d="M3 9h11m0 0-4-4m4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="offerLabel">安利这首歌</span>
+          </span>
+          <small id="offerHint" class="offer-sub">交换一首歌听听</small>
+        </button>
+
+        <div class="recorder-box">
+          <div class="recorder-head">
+            <span class="recorder-title">陪听采样模式</span>
+            <span class="recorder-rule">有效播放满 15 秒记一次</span>
+          </div>
+          <div id="modeSwitch" class="mode-switch" role="group" aria-label="陪听记录模式">
+            <button type="button" data-mode="off" class="mode-btn active">暂停记录</button>
+            <button type="button" data-mode="personal" class="mode-btn">个人陪听</button>
+            <button type="button" data-mode="work" class="mode-btn">工作选曲</button>
+          </div>
+          <label class="autotag-toggle">
+            <input type="checkbox" id="autoTags">
+            <span>个人陪听缺标签时自动查 QQ 音乐曲库</span>
+          </label>
+          <p id="recordNote" class="recorder-footnote">记录仅按当前 Windows 用户保存在本机，关闭页面即停止采样。</p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="whisper-bar" aria-label="近期观察">
+      <div class="whisper-tag">
+        <span class="whisper-dot" aria-hidden="true"></span>
+        <span><span data-companion>音乐搭子</span>手记</span>
+      </div>
+      <p id="observation" class="whisper-text"></p>
+      <button type="button" class="whisper-action" data-go="review">查看听歌画像</button>
+    </section>
+
+    <!-- Local Music Quick Shelf inside Room (only in local engine) -->
+    <section id="localQuickSection" class="surface-card local-quick-section" hidden>
+      <div class="discover-header">
+        <div class="crate-title-group">
+          <h2>本地音乐目录</h2>
+          <span id="localQuickCount" class="count-pill">读取中</span>
+        </div>
+        <div class="discover-controls">
+          <button type="button" id="localQuickFolderBtn" class="btn-surface" hidden>选择音乐目录</button>
+          <button type="button" id="localQuickBrowseBtn" class="btn-amber-sm" data-go="explore">打开全部曲库</button>
+        </div>
+      </div>
+      <p id="localQuickHint" class="muted-line">本机直接播放 MP3 / WAV，无需 QQ 音乐账号或联网，可保留个人听歌记忆与画像。</p>
+    </section>
+
+    <section id="discoverSection" class="discover-section surface-card" aria-labelledby="discoverHeading">
+      <div class="discover-header">
+        <div class="crate-title-group">
+          <h2 id="discoverHeading">一起淘新歌</h2>
+          <span id="discoverHint" class="count-pill">按动机从 QQ 音乐公开曲库挑本地没见过的新歌</span>
+        </div>
+        <div class="discover-controls">
+          <div id="discoverLanes" class="filter-pills" role="group" aria-label="发现新歌动机">
+            <button type="button" data-lane="auto" class="pill active">综合发现</button>
+            <button type="button" data-lane="xiya" class="pill">唱片架偏好</button>
+            <button type="button" data-lane="bridge" class="pill">贴近你</button>
+            <button type="button" data-lane="explore" class="pill">一起尝鲜</button>
+          </div>
+          <button type="button" id="discoverBtn" class="btn-amber-sm">
+            <span id="discoverBtnText">淘一批新歌</span>
+          </button>
+        </div>
+      </div>
+      <div id="discoverMeta" class="discover-meta" hidden></div>
+      <div id="discoverList" class="discover-grid"></div>
+    </section>
+
+    <section class="crate-section" aria-labelledby="crateHeading">
+      <div class="crate-header">
+        <div class="crate-title-group">
+          <h2 id="crateHeading"><span data-companion>音乐搭子</span>的唱片架</h2>
+          <span id="shelfCount" class="count-pill"></span>
+        </div>
+        <div id="shelfFilters" class="filter-pills" role="group" aria-label="筛选唱片架">
+          <button type="button" data-filter="all" class="pill active">全部</button>
+          <button type="button" data-filter="liked" class="pill">我喜欢</button>
+          <button type="button" data-filter="learned" class="pill">成长收录</button>
+          <button type="button" data-filter="日语" class="pill">日语</button>
+          <button type="button" data-filter="国语" class="pill">国语</button>
+          <button type="button" data-filter="passed" id="passedFilterBtn" class="pill" hidden>已略过</button>
+        </div>
+      </div>
+      <div id="shelf" class="crate-grid"></div>
+    </section>
+  </section>
+
+  <!-- View 2: Search, Playlists & Local Library -->
+  <section id="explore" class="view-panel" hidden>
+    <div class="section-bar">
+      <div>
+        <h2 id="exploreHeading">搜索与曲库</h2>
+        <p id="exploreSub" class="section-sub">在当前音乐引擎中搜索曲目、浏览歌单，点选后直接确认播放。</p>
+      </div>
+      <div class="explore-top-actions">
+        <button type="button" id="chooseFolderBtn" class="btn-amber-sm" hidden>选择音乐目录</button>
+        <button type="button" id="refreshPlaylistsBtn" class="btn-surface" hidden>刷新我的歌单</button>
+      </div>
+    </div>
+
+    <form id="searchForm" class="explore-search surface-card">
+      <div class="search-wrap">
+        <svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true"><circle cx="7.8" cy="7.8" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m11.6 11.6 3.6 3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input type="search" id="searchInput" class="search-input" placeholder="搜索歌名、歌手或专辑…" aria-label="搜索歌曲">
+      </div>
+      <button type="submit" id="searchSubmit" class="btn-amber-sm">搜索</button>
+      <button type="button" id="searchClear" class="btn-ghost-sm" hidden>清空</button>
+    </form>
+
+    <section id="playlistsBlock" class="surface-card playlists-block" hidden>
+      <div class="playlists-head">
+        <h3>我的歌单</h3>
+        <span id="playlistsHint" class="muted-line">点击歌单展开曲目列表</span>
+      </div>
+      <div id="playlistChips" class="playlist-chips"></div>
+    </section>
+
+    <section class="surface-card results-card">
+      <div class="results-head">
+        <div class="crate-title-group">
+          <h3 id="resultsHeading">搜索结果</h3>
+          <span id="resultsCount" class="count-pill"></span>
+        </div>
+        <button type="button" id="backToSearchBtn" class="text-action" hidden>返回搜索结果</button>
+      </div>
+      <div id="searchResults" class="track-list"></div>
+    </section>
+  </section>
+
+  <!-- View 3: Taste Review -->
+  <section id="review" class="view-panel" hidden>
+    <div class="section-bar">
+      <div>
+        <h2>你的听歌画像</h2>
+        <p class="section-sub">基于本机个人听歌记录与明确反馈统计，工作选曲自动排除在外。</p>
+      </div>
+      <div id="rangeTabs" class="segmented-pills" role="group" aria-label="时间范围">
+        <button type="button" data-range="today" class="seg-btn">今天</button>
+        <button type="button" data-range="week" class="seg-btn active">近 7 天</button>
+        <button type="button" data-range="previous" class="seg-btn">前 7 天</button>
+        <button type="button" data-range="month" class="seg-btn">近 30 天</button>
+        <button type="button" data-range="all" class="seg-btn">全部时间</button>
+      </div>
+    </div>
+
+    <div class="review-top-grid">
+      <article class="weekly-letter surface-card">
+        <span class="card-eyebrow"><span data-companion>音乐搭子</span>的七日回顾</span>
+        <blockquote id="weeklyQuote" class="weekly-quote"></blockquote>
+        <p id="weeklyMeta" class="muted-line"></p>
+      </article>
+      <div id="metricsGrid" class="metrics-grid"></div>
+    </div>
+
+    <section class="overlap-card surface-card" aria-labelledby="overlapHeading">
+      <div id="overlapViz" class="overlap-viz" aria-hidden="true"></div>
+      <div class="overlap-body">
+        <span class="card-eyebrow">双人品味共振</span>
+        <h3 id="overlapHeading" class="overlap-title">两个人的交集</h3>
+        <p id="overlapDesc" class="muted-line"></p>
+        <p id="overlapRule" class="overlap-rule"></p>
+        <div id="likedArtistsBox" class="artist-chips"></div>
+      </div>
+    </section>
+
+    <section class="evolution-card surface-card" aria-labelledby="evolutionHeading">
+      <div class="evolution-head">
+        <div>
+          <span class="card-eyebrow">品味演进与成长轨</span>
+          <h3 id="evolutionHeading" class="overlap-title">这阵子我们的耳朵往哪走了</h3>
+        </div>
+        <span id="evolutionStatus" class="count-pill"></span>
+      </div>
+      <p id="evolutionSummary" class="evolution-summary"></p>
+      <div id="evolutionSignals" class="evolution-grid"></div>
+      <div id="shelfGrowthBox" class="growth-strip"></div>
+    </section>
+
+    <div id="rankingColumns" class="ranking-grid"></div>
+    <p id="tagCoverage" class="coverage-note"></p>
+  </section>
+
+  <!-- View 4: Memory -->
+  <section id="memory" class="view-panel" hidden>
+    <div class="section-bar">
+      <div>
+        <h2>音乐记忆</h2>
+        <p class="section-sub">全部数据只留在这台电脑上。为某次相遇写下故事，或修正场景与曲风标签。</p>
+      </div>
+      <button type="button" class="btn-surface" id="import">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M2.8 11.5v1.7h10.4v-1.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>导入记录与收藏</span>
+      </button>
+    </div>
+
+    <div class="memory-toolbar surface-card">
+      <div class="search-wrap">
+        <svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true"><circle cx="7.8" cy="7.8" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m11.6 11.6 3.6 3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input type="search" id="memorySearch" class="search-input" placeholder="在本页筛选歌名、歌手、专辑或故事备注…" aria-label="筛选本页听歌记忆">
+      </div>
+      <div id="memoryFilters" class="filter-pills" role="group" aria-label="筛选记忆类型">
+        <button type="button" data-mfilter="all" class="pill active">全部</button>
+        <button type="button" data-mfilter="together" class="pill">一起听</button>
+        <button type="button" data-mfilter="import" class="pill">导入</button>
+        <button type="button" data-mfilter="noted" class="pill">有故事</button>
+        <button type="button" data-mfilter="untagged" class="pill">缺曲风</button>
+        <button type="button" data-mfilter="work" class="pill">工作选曲</button>
+      </div>
+    </div>
+
+    <div class="surface-card list-container" id="history"></div>
+
+    <div class="pager-bar">
+      <button type="button" class="btn-surface" id="prev">上一页</button>
+      <span id="page" class="mono-readout"></span>
+      <button type="button" class="btn-surface" id="next">下一页</button>
+    </div>
+
+    <div class="choices-header">
+      <div>
+        <h3>收藏、安利与反馈</h3>
+        <p class="section-sub">你点过的心、递给<span data-companion>音乐搭子</span>的安利，以及暂时略过的选曲都在这里管理。</p>
+      </div>
+      <div id="choiceFilters" class="filter-pills" role="group" aria-label="筛选反馈记录">
+        <button type="button" data-cfilter="all" class="pill active">全部</button>
+        <button type="button" data-cfilter="like" class="pill">喜欢</button>
+        <button type="button" data-cfilter="offered" class="pill">安利给<span data-companion>音乐搭子</span></button>
+        <button type="button" data-cfilter="favorite" class="pill">导入的喜欢</button>
+        <button type="button" data-cfilter="pass" class="pill">已略过</button>
+      </div>
+    </div>
+    <div class="surface-card list-container" id="choices"></div>
+  </section>
+
+  <footer class="room-footer">
+    <span id="footerBrand">音乐陪听室 · 本地运行</span>
+    <span class="footer-sep" aria-hidden="true">/</span>
+    <span id="privacy">本机保存 · 陪听记录已关闭</span>
+  </footer>
+</main>
+
+<!-- Persistent Bottom Player Dock (Desktop / Controlled Mode) -->
+<footer id="playerDock" class="player-dock" hidden aria-label="底部播放控制栏">
+  <div class="wrap player-dock-inner">
+    <button type="button" id="dockTrackJump" class="dock-track-info" title="回到在播面板">
+      <span id="dockVinyl" class="dock-vinyl" aria-hidden="true"></span>
+      <span class="dock-track-text">
+        <strong id="dockTitle" class="dock-title">等待音乐</strong>
+        <span id="dockSub" class="dock-sub">未连接播放会话</span>
+      </span>
+    </button>
+
+    <div class="dock-center">
+      <div class="dock-transport" role="group" aria-label="播放控制">
+        <button type="button" id="dockPrev" class="dock-ctrl-btn" aria-label="上一首" title="上一首">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M5.5 5v14h2V5h-2Zm3.5 7 9.5 6.3V5.7L9 12Z"/></svg>
+        </button>
+        <button type="button" id="dockPlayPause" class="dock-play-btn" aria-label="播放或暂停" title="播放 / 暂停">
+          <svg id="dockPlayIcon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 5.2v13.6L18.5 12 7 5.2Z"/></svg>
+          <svg id="dockPauseIcon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" hidden><rect x="6" y="4.5" width="4.5" height="15" rx="1.5" fill="currentColor"/><rect x="13.5" y="4.5" width="4.5" height="15" rx="1.5" fill="currentColor"/></svg>
+        </button>
+        <button type="button" id="dockNext" class="dock-ctrl-btn" aria-label="下一首" title="下一首">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M16.5 5v14h2V5h-2ZM5.5 5.7v12.6L15 12 5.5 5.7Z"/></svg>
+        </button>
+      </div>
+      <div class="dock-timeline">
+        <span id="dockTimeNow" class="mono-readout">0:00</span>
+        <div class="dock-rail"><span id="dockBarFill" class="dock-rail-fill"></span></div>
+        <span id="dockTimeTotal" class="mono-readout">0:00</span>
+      </div>
+    </div>
+
+    <div class="dock-right">
+      <span id="dockEngineTag" class="dock-engine-tag">QQ 音乐</span>
+      <button type="button" id="dockHeart" class="dock-ctrl-btn" aria-label="喜欢当前歌曲" aria-pressed="false" title="喜欢当前歌曲">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20.6 5.8c-2.2-2.4-6-2.2-8.6.8-2.6-3-6.4-3.2-8.6-.8-3.7 4.2-.4 9.3 8.6 14.4 9-5.1 12.3-10.2 8.6-14.4Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" id="dockMiniBtn" class="btn-ghost-sm" hidden>迷你条</button>
+    </div>
+  </div>
+</footer>
+
+<dialog id="modal" class="room-modal">
+  <div class="modal-head">
+    <h2 id="modalTitle"></h2>
+    <button type="button" id="close" class="icon-btn" aria-label="关闭窗口">×</button>
+  </div>
+  <div id="content" class="modal-body"></div>
+</dialog>
+
+<div role="status" aria-live="polite" id="toast" class="room-toast" hidden></div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" preserveAspectRatio="none">
+  <title>帆影</title>
+  <style>
+    .night {display:none}
+    #night:target ~ .night {display:inline}
+    #night:target ~ .day {display:none}
+    #night:target ~ .clouds {opacity:.32}
+  </style>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#5998ed"/><stop offset=".42" stop-color="#8fcdff"/>
+      <stop offset=".83" stop-color="#ffe1cd"/><stop offset="1" stop-color="#fff8cc"/>
+    </linearGradient>
+    <linearGradient id="dusk" x2=".16" y2="1">
+      <stop stop-color="#101944"/><stop offset=".48" stop-color="#344995"/>
+      <stop offset=".84" stop-color="#a98dcc"/><stop offset="1" stop-color="#ffa798"/>
+    </linearGradient>
+    <linearGradient id="ocean" x2=".06" y2="1">
+      <stop stop-color="#73b9ed"/><stop offset=".32" stop-color="#3c94dc"/>
+      <stop offset=".7" stop-color="#336bd1"/><stop offset="1" stop-color="#3c56b2"/>
+    </linearGradient>
+    <linearGradient id="deep" x2="0" y2="1">
+      <stop stop-color="#838ee9"/><stop offset=".37" stop-color="#394ca5"/><stop offset="1" stop-color="#142565"/>
+    </linearGradient>
+    <linearGradient id="cloud" x2=".15" y2="1">
+      <stop stop-color="#fffef7"/><stop offset=".55" stop-color="#fff0e8"/>
+      <stop offset="1" stop-color="#ffc0c1"/>
+    </linearGradient>
+    <radialGradient id="shine">
+      <stop stop-color="#fffdf2"/><stop offset=".26" stop-color="#ffefb9" stop-opacity=".93"/>
+      <stop offset="1" stop-color="#ffb782" stop-opacity="0"/>
+    </radialGradient>
+    <path id="glint" d="M0-8Q.5-.6 5.5 0Q.4.7 0 8Q-.6.7-5.5 0Q-.5-.5 0-8" fill="#fff"/>
+    <path id="gull" d="M-10-3Q-3-3 0 0Q4-6 11-6Q3-3 0 3Q-4-1-10-3" fill="#305585"/>
+    <g id="waves" fill="none" stroke-linecap="round">
+      <path d="M51 84h23m7 0h8m8 6h25m13-6h32m-69 12h10m6 0h9m-37 8h30m5-2h8m20 7h15m45-23h22m4 0h19m-24 7h13m5 2h34m-74 9h28m6 0h8m-66 10h15m26-2h36"/>
+      <path d="M34 107l38-1m12 7h19m11-2h27m13-11h19m5-12h16m1 20h4m53-9h11m8-10h38" stroke-width="2"/>
+    </g>
+  </defs>
+  <g id="night"/>
+  <path class="day" fill="url(#sky)" d="M0 0h360v83H0z"/>
+  <path class="night" fill="url(#dusk)" d="M0 0h360v83H0z"/>
+  <g class="night" fill="#fff">
+    <path d="M146 13a14 14 0 1 0 16 18a13 13 0 0 1-16-18" fill="#fff3dc"/>
+    <path d="m206 25 47-21-44 22z" opacity=".65"/>
+    <use href="#glint" transform="translate(110 19) scale(.8)"/>
+    <use href="#glint" transform="translate(195 34) scale(.55)"/>
+    <use href="#glint" transform="translate(249 12) scale(.45)"/>
+    <path stroke="white" stroke-dasharray=".1 22 1 36 .4 18 1 12" stroke-linecap="round" stroke-width="1.8" d="M20 8l286 18M4 36l288-29M81 53l156-12"/>
+  </g>
+  <g class="clouds">
+    <path fill="#fff" opacity=".48" d="M75 22l68-11-32 7zm99 20 65-18-19 8zm-7 10 48-9-17 5zm-96 9 62-1-34 4z"/>
+    <path fill="url(#cloud)" d="M-5 2Q42-7 53 16Q71 12 78 34Q84 29 90 36C104 32 111 40 114 50Q121 48 122 53Q135 48 142 59L169 64L0 73Z"/>
+    <path fill="#edd8eb" d="M0 25Q63 15 74 44Q86 38 90 48Q101 39 111 55L126 59L74 58L110 65H0Z"/>
+    <path fill="#b0caf2" d="M0 47Q52 37 59 52Q77 44 90 54L78 56L135 66L0 78Z"/>
+    <path fill="url(#cloud)" d="M360 1L293 0Q288 4 286 14C275 7 253 12 248 30Q240 26 235 36Q218 34 214 48Q207 44 202 52Q188 49 184 58L159 62L360 70Z"/>
+    <path fill="#ffd7d3" d="M202 61Q213 49 219 54Q229 37 244 45Q247 36 255 39C255 24 274 11 289 26Q291 13 311 10L360 2V71Z"/>
+    <path fill="#b3bcec" opacity=".62" d="M215 62Q231 59 235 52Q251 46 260 52Q262 29 281 31Q288 22 302 26Q326 4 360 16V61Z"/>
+    <path fill="#fff4e6" d="M128 44Q135 40 142 45L165 47L119 48ZM185 67L260 59L251 64L305 63L257 68Z"/>
+  </g>
+  <g class="day">
+    <ellipse cx="155" cy="73" rx="80" ry="43" fill="url(#shine)"/>
+    <circle cx="155" cy="72" r="10" fill="#ffffee"/>
+    <use href="#gull" transform="translate(166 28) rotate(-8) scale(1.05)"/>
+    <use href="#gull" transform="translate(144 36) rotate(8) scale(.64)"/>
+    <use href="#gull" transform="translate(185 14) rotate(7) scale(.54)"/>
+  </g>
+  <path fill="#787ebc" opacity=".61" d="M0 57L74 62L97 70L114 68L125 73L147 77H203L233 70L245 71L270 58L310 62L360 44V89H0Z"/>
+  <path fill="#385e9f" d="M0 40L70 56L86 67L94 65L105 72L133 80H197L218 77L231 72L243 73L281 63L360 56V87H0Z"/>
+  <path fill="#223e76" d="M0 42L62 61L80 75L104 79L84 81L0 84ZM237 80L271 73L300 57L360 38V82Z"/>
+  <path class="day" fill="url(#ocean)" d="M0 80h360v40H0z"/>
+  <path class="night" fill="url(#deep)" d="M0 80h360v40H0z"/>
+  <path fill="#84e8fa" opacity=".47" d="M0 88L100 90L128 87L240 90L150 92L87 95L0 94ZM77 102L166 97L134 101L243 99L271 102L164 105L211 107L98 113L146 107L111 108Z"/>
+  <use href="#waves" stroke="#b0f2ff" opacity=".74"/>
+  <use href="#waves" stroke="#eff8ff" opacity=".5" transform="translate(362 5) scale(-1 1)"/>
+  <ellipse class="day" cx="155" cy="81" rx="56" ry="29" fill="url(#shine)"/>
+  <path fill="#fff7e4" d="M122 80H185L148 83L179 84L136 86L163 87L150 90L178 91L126 93L151 90L137 89L149 88L128 87L144 84L132 83L148 81ZM135 98L169 95L160 98L171 99L142 100L155 98ZM133 108L165 104L156 108L175 108L141 112L152 109Z"/>
+  <g transform="translate(195 93)">
+    <path fill="#2b4173" d="M-20-2Q-3 0 16-3L10 3H-15Z"/>
+    <path fill="#fffef5" d="M0-46L-2-5L-18-5Q-3-29 0-46ZM2-36L14-7L2-5Z"/>
+    <path fill="#ffbd93" d="M0-47L-8-45L-1-43ZM-2-33L-2-5H-9Z"/>
+    <path fill="#2a498e" opacity=".74" d="M-17 4L11 5L5 8L-10 8L4 10L-14 12L7 14L-6 16L5 16L0 21L-3 15L-13 14L-10 10L-3 9L-13 7Z"/>
+  </g>
+  <use href="#glint" transform="translate(125 94)"/>
+  <use href="#glint" transform="translate(161 104) scale(1.25)"/>
+  <use href="#glint" transform="translate(221 91) scale(.8)"/>
+  <use href="#glint" transform="translate(142 84) scale(.56)"/>
+  <use href="#glint" transform="translate(208 111) scale(.5)"/>
+</svg>

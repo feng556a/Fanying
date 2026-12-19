@@ -1,0 +1,15 @@
+{
+  "name": "qqmusic-agent-tests",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "test": "node --test aurabot-module/qq-music/test/*.test.mjs",
+    "test:demo": "node tests/demo-browser.cjs",
+    "test:desktop": "node tests/desktop-browser.cjs",
+    "test:dock": "node tests/dock-browser.cjs",
+    "test:bridge": "node tests/dsh-go-bridge.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

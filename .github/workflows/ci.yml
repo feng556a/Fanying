@@ -1,0 +1,63 @@
+name: Test and package
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python 3.12 and Node 24 on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    env:
+      PYTHONUTF8: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - run: python -m pip install -e ".[test,build]"
+      - run: python -m pip check
+      - run: python -m pytest -q
+      - run: npm test
+      - run: python tools/package_companion.py
+      - name: Install browser test driver
+        if: runner.os == 'Windows'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check offline dock in Edge
+        if: runner.os == 'Windows'
+        run: npm run test:dock
+      - name: Exercise the offline listening room
+        if: runner.os == 'Windows'
+        run: npm run test:demo
+      - name: Check main window, mini player and local library
+        if: runner.os == 'Windows'
+        run: npm run test:desktop
+      - name: Compile Windows adapter
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./adapters/dsh-go/build.ps1
+      - name: Simulate WebView2 messages
+        if: runner.os == 'Windows'
+        run: npm run test:bridge
+      - name: Build Windows installer and exercise its extracted runtime
+        if: runner.os == 'Windows'
+        run: python tools/package_windows.py
